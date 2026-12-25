@@ -1,53 +1,18 @@
-`timescale 1ns/1ps
-// 时钟生成模块：clk 初始为 0，每 10ns 翻转一次，周期 20ns
-module clk_gen_o(clk);
-	output clk;
-	reg clk;
+`timescale 1ms/1ms
+module clk_gen_o(zkb,zq,clk);
+	input [7:0] zkb;
+	input [15:0] zq;
+	output reg clk;
+	integer high;
 
 	initial
 	begin
-		clk = 1'b0;
-		forever #10 clk = ~clk;
-	end
-endmodule
-
-// 双 LED 分频闪烁模块：led_fast 快闪，led_slow 慢闪
-module led_blink(clk, led_fast, led_slow);
-	input clk;
-	output reg led_fast, led_slow;
-
-	reg [3:0] cnt_fast;
-	reg [5:0] cnt_slow;
-
-	initial
-	begin
-		cnt_fast = 4'd0;
-		cnt_slow = 6'd0;
-		led_fast = 1'b0;
-		led_slow = 1'b0;
-	end
-
-	// 快闪计数器：数满 5 个时钟翻转一次
-	always @(posedge clk)
-	begin
-		if (cnt_fast == 4'd4)
+		clk=0;
+		forever
 		begin
-			cnt_fast <= 4'd0;
-			led_fast <= ~led_fast;
+			high=zq*zkb/100;
+			#(zq-high) clk=1;
+			#(high) clk=0;
 		end
-		else
-			cnt_fast <= cnt_fast + 1'b1;
-	end
-
-	// 慢闪计数器：数满 50 个时钟翻转一次
-	always @(posedge clk)
-	begin
-		if (cnt_slow == 6'd49)
-		begin
-			cnt_slow <= 6'd0;
-			led_slow <= ~led_slow;
-		end
-		else
-			cnt_slow <= cnt_slow + 1'b1;
 	end
 endmodule
